@@ -4,6 +4,8 @@ import 'product_data.dart';
 import 'search_product.dart';
 import 'detail_product.dart';
 import 'cart_product.dart';
+import 'history_pemesanan.dart';
+import 'profile_user.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -501,17 +503,32 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIndex = index;
           });
 
-          if (index == 1) {
+          if (index == 0) {
+            // Kembali ke Beranda
+            return;
+          } else if (index == 1) {
+            // Membuka halaman Pencarian
             openSearch();
           } else if (index == 2) {
+            // Membuka halaman Keranjang
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const CartProductPage()),
             );
           } else if (index == 3) {
-            showMessage('Halaman Pesanan belum dibuat.');
+            // Membuka halaman Riwayat Pesanan
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const HistoryPemesananPage(),
+              ),
+            );
           } else if (index == 4) {
-            showMessage('Halaman Akun belum dibuat.');
+            // Membuka halaman Profil Pengguna
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const ProfileUserPage()),
+            );
           }
         },
 

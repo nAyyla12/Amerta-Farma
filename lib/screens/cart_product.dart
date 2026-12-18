@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'product_data.dart';
+import 'checkout_product.dart';
 
 class CartProductPage extends StatelessWidget {
   const CartProductPage({super.key});
@@ -181,11 +182,11 @@ class CartProductPage extends StatelessWidget {
                           height: 60,
                           child: ElevatedButton(
                             onPressed: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Fitur checkout belum diaktifkan.',
-                                  ),
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const CheckoutProductPage(),
                                 ),
                               );
                             },
