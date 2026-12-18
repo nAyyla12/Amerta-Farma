@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'product_data.dart';
+import 'search_product.dart';
+import 'detail_product.dart';
+import 'cart_product.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -8,68 +13,34 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   int selectedIndex = 0;
-  String selectedCategory = '';
 
   final List<Map<String, dynamic>> categories = [
     {
       'name': 'Pereda Nyeri',
       'icon': Icons.medication_outlined,
-      'color': Color(0xFFFFF3D9),
-      'text': Color(0xFF96521B),
-    },
-    {
-      'name': 'Antibiotik',
-      'icon': Icons.shield_outlined,
-      'color': Color(0xFFFFEEEE),
-      'text': Color(0xFF9C2929),
+      'color': const Color(0xFFFFF3D9),
+      'text': const Color(0xFF96521B),
     },
     {
       'name': 'Vitamin',
       'icon': Icons.bolt_outlined,
-      'color': Color(0xFFE4F8F3),
-      'text': Color(0xFF17695F),
+      'color': const Color(0xFFE4F8F3),
+      'text': const Color(0xFF17695F),
     },
     {
       'name': 'Lambung',
       'icon': Icons.favorite_border,
-      'color': Color(0xFFF1E9FF),
-      'text': Color(0xFF6338A5),
+      'color': const Color(0xFFF1E9FF),
+      'text': const Color(0xFF6338A5),
     },
     {
-      'name': 'Alergi',
-      'icon': Icons.add,
-      'color': Color(0xFFEAF2FF),
-      'text': Color(0xFF3158A5),
-    },
-    {
-      'name': 'Mata & THT',
-      'icon': Icons.search,
-      'color': Color(0xFFFFEAF3),
-      'text': Color(0xFFA22A62),
-    },
-  ];
-
-  final List<Map<String, dynamic>> products = [
-    {
-      'name': 'Paracetamol 500mg',
-      'brand': 'Generik',
-      'type': 'strip (10 tab)',
-      'price': 'Rp 3.500',
-      'discount': '-22%',
-      'icon': Icons.medication,
-      'color': Color(0xFFE8F0FA),
-    },
-    {
-      'name': 'Amoxicillin 500mg',
-      'brand': 'Kimia Farma',
-      'type': 'strip (10 kap)',
-      'price': 'Rp 12.500',
-      'discount': '-17%',
-      'icon': Icons.medication_liquid,
-      'color': Color(0xFFE3F5FF),
+      'name': 'Lainnya',
+      'icon': Icons.medical_services_outlined,
+      'color': const Color(0xFFEAF2FF),
+      'text': const Color(0xFF3158A5),
     },
   ];
 
@@ -79,54 +50,36 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  // Membuka halaman pencarian dengan kata kunci atau kategori
+  void openSearch({String query = '', String category = 'Semua'}) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            SearchProductPage(initialQuery: query, initialCategory: category),
+      ),
+    );
+  }
+
+  // Membuka detail produk
+  void openProduct(Product product) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DetailProductPage(product: product),
+      ),
+    );
+  }
+
   void showMessage(String message) {
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void showProduct(Map<String, dynamic> product) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(product['name']),
-          content: Text(
-            '${product['brand']} · ${product['type']}\n'
-            'Harga: ${product['price']}\n\n'
-            'Informasi produk masih berupa data contoh.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text(
-                'Tutup',
-                style: TextStyle(color: Color(0xFF12635C)),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                showMessage('Produk ditambahkan ke keranjang (demo).');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF12635C),
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Tambah'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final filteredProducts = products.where((product) {
-      return product['name'].toString().toLowerCase().contains(
-        searchController.text.toLowerCase(),
-      );
-    }).toList();
+    // Mengambil produk dari product_data.dart
+    final featuredProducts = products.take(4).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -178,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
 
+                  // ALAMAT
                   const Row(
                     children: [
                       Icon(
@@ -198,16 +152,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 24),
 
-                  // SEARCH
+                  // SEARCH BAR
                   TextField(
                     controller: searchController,
-                    onChanged: (value) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (value) {
+                      openSearch(query: value.trim());
+                    },
                     decoration: InputDecoration(
                       hintText: 'Cari obat, vitamin, suplemen...',
                       prefixIcon: const Icon(
                         Icons.search,
                         size: 29,
                         color: Color(0xFF647080),
+                      ),
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          openSearch(query: searchController.text.trim());
+                        },
+                        icon: const Icon(
+                          Icons.arrow_forward,
+                          color: Color(0xFF12635C),
+                        ),
                       ),
                       filled: true,
                       fillColor: Colors.white,
@@ -220,6 +186,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(22),
                         borderSide: const BorderSide(color: Color(0xFFE2E5E9)),
                       ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(22),
+                        borderSide: const BorderSide(
+                          color: Color(0xFF12635C),
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                   ),
 
@@ -227,7 +200,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // PROMO
                   InkWell(
-                    onTap: () => showMessage('Promo gratis ongkir (demo).'),
+                    onTap: () {
+                      showMessage('Promo gratis ongkir masih berupa demo.');
+                    },
                     borderRadius: BorderRadius.circular(25),
                     child: Container(
                       padding: const EdgeInsets.all(25),
@@ -281,69 +256,78 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 25),
 
-                  const Text(
-                    'Kategori',
-                    style: TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF151D2D),
-                    ),
+                  // JUDUL KATEGORI
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Kategori',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF151D2D),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          openSearch();
+                        },
+                        child: const Text(
+                          'Lihat semua',
+                          style: TextStyle(
+                            color: Color(0xFF12635C),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
 
-                  // KATEGORI
+                  // GRID KATEGORI
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: categories.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
+                          crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
-                          childAspectRatio: 1.15,
+                          childAspectRatio: 1.8,
                         ),
                     itemBuilder: (context, index) {
                       final category = categories[index];
-                      final isSelected = selectedCategory == category['name'];
 
                       return InkWell(
                         onTap: () {
-                          setState(() {
-                            selectedCategory = isSelected
-                                ? ''
-                                : category['name'];
-                          });
+                          openSearch(category: category['name'] as String);
                         },
                         borderRadius: BorderRadius.circular(20),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: category['color'],
+                            color: category['color'] as Color,
                             borderRadius: BorderRadius.circular(20),
-                            border: isSelected
-                                ? Border.all(
-                                    color: const Color(0xFF12635C),
-                                    width: 2,
-                                  )
-                                : null,
                           ),
-                          child: Column(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                category['icon'],
+                                category['icon'] as IconData,
                                 size: 29,
-                                color: category['text'],
+                                color: category['text'] as Color,
                               ),
-                              const SizedBox(height: 8),
-                              Text(
-                                category['name'],
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: category['text'],
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  category['name'] as String,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: category['text'] as Color,
+                                  ),
                                 ),
                               ),
                             ],
@@ -360,7 +344,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Expanded(
                         child: Text(
-                          'Flash Sale  ·  02:14:37',
+                          'Produk Pilihan',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.bold,
@@ -370,7 +354,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       TextButton(
                         onPressed: () {
-                          showMessage('Daftar produk lainnya belum tersedia.');
+                          openSearch();
                         },
                         child: const Text(
                           'Lihat semua',
@@ -385,107 +369,118 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 12),
 
-                  // PRODUK
-                  if (filteredProducts.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(25),
-                      child: Center(child: Text('Produk tidak ditemukan.')),
-                    )
-                  else
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredProducts.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            childAspectRatio: 0.73,
-                          ),
-                      itemBuilder: (context, index) {
-                        final product = filteredProducts[index];
+                  // DAFTAR PRODUK
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: featuredProducts.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 14,
+                          childAspectRatio: 0.70,
+                        ),
+                    itemBuilder: (context, index) {
+                      final product = featuredProducts[index];
 
-                        return InkWell(
-                          onTap: () => showProduct(product),
-                          borderRadius: BorderRadius.circular(23),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(23),
-                              border: Border.all(
-                                color: const Color(0xFFE3E6EA),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Container(
+                      return InkWell(
+                        onTap: () => openProduct(product),
+                        borderRadius: BorderRadius.circular(23),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(23),
+                            border: Border.all(color: const Color(0xFFE3E6EA)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: SizedBox(
                                     width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: product['color'],
-                                      borderRadius: BorderRadius.circular(16),
+                                    child: Image.network(
+                                      product.imageUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) {
+                                        return Container(
+                                          color: const Color(0xFFE8F0FA),
+                                          child: const Center(
+                                            child: Icon(
+                                              Icons.medication,
+                                              size: 55,
+                                              color: Color(0xFF12635C),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                    child: Icon(
-                                      product['icon'],
-                                      size: 65,
-                                      color: const Color(0xFF12635C),
-                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  product['name'],
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF151D2D),
-                                  ),
+                              ),
+
+                              const SizedBox(height: 10),
+
+                              Text(
+                                product.name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF151D2D),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  '${product['brand']} · ${product['type']}',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: Color(0xFF647080),
-                                  ),
+                              ),
+
+                              const SizedBox(height: 5),
+
+                              Text(
+                                '${product.brand} · ${product.packaging}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF647080),
                                 ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        product['price'],
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          color: Color(0xFF12635C),
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      formatRupiah(product.price),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        color: Color(0xFF12635C),
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
+                                  ),
+                                  if (product.discount > 0) ...[
                                     const SizedBox(width: 5),
                                     Text(
-                                      product['discount'],
+                                      '-${product.discount}%',
                                       style: const TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 12,
                                         color: Color(0xFF12635C),
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                   ],
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
+                  ),
                 ]),
               ),
             ),
@@ -493,23 +488,33 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
 
-      // NAVIGASI BAWAH
+      // BOTTOM NAVIGATION
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.white,
         selectedItemColor: const Color(0xFF12635C),
         unselectedItemColor: const Color(0xFF647080),
+
         onTap: (index) {
           setState(() {
             selectedIndex = index;
           });
 
-          if (index != 0) {
-            const names = ['Beranda', 'Cari', 'Keranjang', 'Pesanan', 'Akun'];
-            showMessage('Halaman ${names[index]} belum dibuat.');
+          if (index == 1) {
+            openSearch();
+          } else if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CartProductPage()),
+            );
+          } else if (index == 3) {
+            showMessage('Halaman Pesanan belum dibuat.');
+          } else if (index == 4) {
+            showMessage('Halaman Akun belum dibuat.');
           }
         },
+
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
