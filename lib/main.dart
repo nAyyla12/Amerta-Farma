@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/splashscreen_logo.dart';
 
 void main() {
@@ -13,9 +14,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Amerta Farma',
-      theme: ThemeData(
-        useMaterial3: true,
-      ),
+      theme: ThemeData(useMaterial3: true, fontFamily: 'Roboto'),
       home: const SplashScreen(),
     );
   }

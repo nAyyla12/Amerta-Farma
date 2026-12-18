@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'login.dart';
+
 class OnboardingKeamanan extends StatelessWidget {
   final VoidCallback? onStarted;
 
@@ -112,7 +114,12 @@ class OnboardingKeamanan extends StatelessWidget {
                       if (onStarted != null) {
                         onStarted!();
                       } else {
-                        Navigator.maybePop(context);
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const LoginPage(),
+                          ),
+                        );
                       }
                     },
                     style: ElevatedButton.styleFrom(
