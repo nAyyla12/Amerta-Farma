@@ -88,7 +88,7 @@ class _CheckoutProductPageState extends State<CheckoutProductPage> {
                     ),
                     const SizedBox(height: 12),
                     const Text(
-                      'Pelanggan Amerta Farma',
+                      'Nayla Zahra',
                       style: TextStyle(
                         color: dark,
                         fontSize: 17,
@@ -97,8 +97,8 @@ class _CheckoutProductPageState extends State<CheckoutProductPage> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Alamat pengiriman belum diatur. '
-                      'Silakan sesuaikan dengan alamat penerima.',
+                      'Rumah '
+                      'Jl. Merdeka No. 12, Surabaya, Jawa Timur, Indonesia',
                       style: TextStyle(color: muted, fontSize: 15),
                     ),
                   ],

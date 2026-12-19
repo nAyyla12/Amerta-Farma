@@ -20,17 +20,73 @@ class _HistoryPemesananPageState extends State<HistoryPemesananPage> {
   String selectedCategory = 'Semua';
 
   @override
+  void initState() {
+    super.initState();
+    addSampleOrders();
+  }
+
+  void addSampleOrders() {
+    if (OrderController.orders.value.isNotEmpty) return;
+    if (products.length < 3) return;
+
+    final now = DateTime.now();
+
+    OrderController.orders.value = [
+      Order(
+        orderNumber: 'AMF-DEMO-003',
+        items: [CartItem(product: products[2], quantity: 1)],
+        subtotal: 32000,
+        shippingCost: 10000,
+        shippingName: 'Regular',
+        total: 42000,
+        paymentMethod: 'QRIS',
+        createdAt: now.subtract(const Duration(days: 1)),
+        status: 'Selesai',
+      ),
+      Order(
+        orderNumber: 'AMF-DEMO-002',
+        items: [CartItem(product: products[1], quantity: 1)],
+        subtotal: 25000,
+        shippingCost: 10000,
+        shippingName: 'Regular',
+        total: 35000,
+        paymentMethod: 'Transfer BCA',
+        createdAt: now.subtract(const Duration(days: 2)),
+        status: 'Dikirim',
+      ),
+      Order(
+        orderNumber: 'AMF-DEMO-001',
+        items: [CartItem(product: products[0], quantity: 1)],
+        subtotal: 15000,
+        shippingCost: 10000,
+        shippingName: 'Regular',
+        total: 25000,
+        paymentMethod: 'GoPay',
+        createdAt: now.subtract(const Duration(days: 3)),
+        status: 'Diproses',
+      ),
+    ];
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: dark, size: 22),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
         title: const Text(
           'Pesanan Saya',
           style: TextStyle(color: dark, fontWeight: FontWeight.bold),
         ),
       ),
+
       body: Column(
         children: [
           Container(
@@ -148,6 +204,7 @@ class _HistoryPemesananPageState extends State<HistoryPemesananPage> {
                               _statusBadge(order.status),
                             ],
                           ),
+
                           const Divider(height: 25),
 
                           Text(
@@ -157,6 +214,7 @@ class _HistoryPemesananPageState extends State<HistoryPemesananPage> {
                               fontSize: 13,
                             ),
                           ),
+
                           const SizedBox(height: 12),
 
                           Row(
@@ -229,6 +287,7 @@ class _HistoryPemesananPageState extends State<HistoryPemesananPage> {
                               ),
                             ],
                           ),
+
                           const SizedBox(height: 14),
 
                           SizedBox(

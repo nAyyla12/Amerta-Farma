@@ -1,10 +1,20 @@
 import 'package:flutter/material.dart';
 
+import 'login.dart';
+
 class ProfileUserPage extends StatelessWidget {
   const ProfileUserPage({super.key});
 
   static const Color primary = Color(0xFF13796F);
   static const Color dark = Color(0xFF172033);
+
+  void logout(BuildContext context) {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +31,7 @@ class ProfileUserPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          // INFORMASI PROFIL
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
@@ -36,7 +47,7 @@ class ProfileUserPage extends StatelessWidget {
                 ),
                 SizedBox(height: 14),
                 Text(
-                  'Pengguna Amerta Farma',
+                  'Nayla',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -45,7 +56,7 @@ class ProfileUserPage extends StatelessWidget {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'pengguna@email.com',
+                  'nayla123@gmail.com',
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],
@@ -130,18 +141,13 @@ class ProfileUserPage extends StatelessWidget {
 
           const SizedBox(height: 20),
 
+          // TOMBOL LOGOUT
           SizedBox(
             width: double.infinity,
             height: 55,
             child: OutlinedButton.icon(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Fitur keluar perlu dihubungkan dengan Login.',
-                    ),
-                  ),
-                );
+                logout(context);
               },
               icon: const Icon(Icons.logout),
               label: const Text(
